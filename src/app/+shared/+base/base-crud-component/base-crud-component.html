@@ -1,0 +1,47 @@
+@if (myaction=='list') {
+<button (click)="onAdd.emit()" class="primary">افزودن</button>
+<table>
+    <thead>
+        <tr>
+            @for (col of columns; track $index) {
+                 <th>{{col.title}}</th>
+            }
+            <th></th>
+
+        </tr>
+    </thead>
+    <tbody>
+        @for (i of data; track $index) {
+        <tr>
+            @for (col of columns; track $index) {
+                <td>{{ i[col.field] }}</td>
+            }
+            <td>
+                <button class="primary" (click)="onEdit.emit(i)">ویرایش</button>
+                <button class="primary" (click)="onRemove.emit(i)">حذف</button>
+
+            </td>
+
+        </tr>
+        }
+
+    </tbody>
+</table>
+}
+
+@else {
+    @if(myaction=='remove'){
+        <div class="alert">
+      آیا از حذف این کتاب اطمینان دارید؟
+    </div>
+
+    }
+<form >
+    <ng-content></ng-content>
+    <div>
+        <button (click)="onSave.emit()" class="primary" type="button">تایید</button>
+        <button (click)="oncancel.emit()" class="primary" type="button">انصراف</button>
+
+    </div>
+</form>
+}

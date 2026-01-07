@@ -1,79 +1,44 @@
 import { Component, inject, OnInit } from '@angular/core';
 import {  MembersService } from './members-service';
 import { FormsModule } from '@angular/forms';
+import { Thing } from '../../+shared/+base/base-thing';
+import { BaseCRUDPage } from '../../+shared/+base/base-page';
+import { BaseCrudComponent, column } from "../../+shared/+base/base-crud-component/base-crud-component";
 
 @Component({
   selector: 'app-members-page',
-  imports: [FormsModule],
+  imports: [FormsModule, BaseCrudComponent],
   templateUrl: './members-page.html',
   styleUrl: './members-page.css',
 })
-export class MembersPage implements OnInit {
-  action: string | undefined;
+export class MembersPage extends BaseCRUDPage<membersItem> implements OnInit {
   members: membersItem | undefined;
-  
 
-
-  save() {
-    if(this.action=='add'){
-       const newItem = Object.assign({}, this.item);
-       this.membersService.add(this.item);
-    }
-    else if(this.action=='edit'){
-       this.membersService.update(this.item); 
-    }
-    else if(this.action=='remove'){
-      this.membersService.remove(this.item);
-    }
-   
-    this.dataRefrsh();
-    this.state = 'list';
-
-  }
   ngOnInit(): void {
-    this.dataRefrsh();
+    this.dataRefresh();
   }
-  data: membersItem[] = [];
-  item: membersItem = {
-     id: 0,
-      name: '',
-      family: '',
-      code: 0,
-      phone: 0,
+  override dataRefresh() {
+    throw new Error('Method not implemented.');
   }
-  membersService = inject(MembersService);
-  state: string = 'list';
-  dataRefrsh() {
-    this.data = this.membersService.list();
-  }
-  add() {
-    this.state = 'add';
-    this.action = 'add';
-    this.item = {
-      id: 0,
-      name: '',
-      family: '',
-      code: 0,
-      phone: 0,
-    };
 
-  }
-  cansel() {
-    this.state = 'list';
-  }
-   edit(members:membersItem){
-      this.state='form';
-      this.item={...members};
-      this.action='edit';
+  override dataService = inject(MembersService);
+  override addprepair(): void {
+    this.item={
+      name:'',
+      family:'',
+      code:0,
+      phone:0,
     }
-     remove(members:membersItem){
-        this.state='form';
-        this.item={...members};
-        this.action='remove';
-      }
+  }
+  columns:column[]=[
+    {field:'id',title:'شناسه'},
+    {field:'name',title:'نام'},
+    {field:'family',title:'نام خانوادگی'},
+    {field:'code',title:'کد ملی'},
+    {field:'phone',title:'شماره تماس'}
+  ]
 }
-export interface membersItem {
-  id: number;
+export interface membersItem extends Thing {
   name: string;
   family: string;
   code: number;

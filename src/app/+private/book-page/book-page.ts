@@ -2,76 +2,54 @@ import { Component, inject, OnInit } from '@angular/core';
 import { BooksService } from './books-service';
 import { FormsModule } from '@angular/forms';
 import { Action } from 'rxjs/internal/scheduler/Action';
+import { Thing } from '../../+shared/+base/base-thing';
+import { BaseCRUDPage } from '../../+shared/+base/base-page';
+import { BaseCrudComponent, column } from "../../+shared/+base/base-crud-component/base-crud-component";
 
 @Component({
   selector: 'app-book-page',
-  imports: [FormsModule],
+  imports: [FormsModule, BaseCrudComponent],
   templateUrl: './book-page.html',
   styleUrl: './book-page.css',
 })
-export class BookPage implements OnInit {
-  action: string | undefined ;
+export class BookPage extends BaseCRUDPage<BookItem> implements OnInit {
 
 
-  save() {
-    if(this.action=='add'){
-    const newItem = Object.assign({}, this.item);
-    this.booksService.add(this.item);
-    }
-    else if(this.action=='edit'){
-       this.booksService.update(this.item); 
-    }
-    else if(this.action=='remove'){
-      this.booksService.remove(this.item);
-    }
-    this.dataRefrsh();
-    this.state = 'list';
-  }
+
   ngOnInit(): void {
-    this.dataRefrsh();
-  }
-  data: BookItem[] = [];
-  item: BookItem = {
-    id: 0,
-    title: '',
-    writer: '',
-    publisher: '',
-    price: 0,
-    img: '',
-  }
-  booksService = inject(BooksService);
-  state: string = 'list';
-  dataRefrsh() {
-    this.data = this.booksService.list();
-  }
-  add() {
-    this.state = 'add';
-    this.item = {
-      id: 0,
-      title: '',
-      writer: '',
-      publisher: '',
-      price: 0,
-      img: '',
+    this.dataRefresh();
+    this.item={
+      img:'',
+      publisher:'',
+      title:'',
+      writer:'',
+      price:0,
     };
-
   }
-  edit(book:BookItem){
-    this.state='form';
-    this.item={...book};
-    this.action='edit';
+  override dataRefresh() {
+    throw new Error('Method not implemented.');
   }
-  cansel() {
-    this.state = 'list';
+  override addprepair(): void {
+    this.item={
+      publisher:'',
+      writer:'',
+      title:'',
+      img:'',
+      price:0,
+    };
   }
-  remove(book:BookItem){
-    this.state='form';
-    this.item={...book};
-    this.action='remove';
-  }
+  
+  override dataService = inject(BooksService);
+  override state: string = 'list';
+  columns:column[]=[
+    {field:'id',title:'شناسه'},
+    {field:'title',title:'عنوان'},
+    {field:'writer',title:'نویسنده'},
+    {field:'publisher',title:'ناشر'},
+    {field:'price',title:'قیمت'},
+  ]
 }
-export interface BookItem {
-  id: number;
+export interface BookItem extends Thing  {
   title: string;
   writer: string;
   publisher: string;
